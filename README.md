@@ -1,19 +1,26 @@
 # CRUDSpringBootDemo
 
 A Spring Boot application scaffold with Spring MVC, Thymeleaf, Spring Data JPA,
-validation, and a local H2 database.
+validation, and PostgreSQL.
 
 ## Run
 
-Use Java 21 or newer and run:
+Use Java 21 or newer. Create a PostgreSQL database named `crud-demo`, then set
+the connection credentials before running the application. In PowerShell:
 
 ```powershell
-./mvnw.cmd spring-boot:run
+$env:DB_USERNAME = 'postgres'
+$env:DB_PASSWORD = 'your-postgres-password'
+.\gradlew.bat bootRun
 ```
 
-The H2 database is stored in `./data/crud-demo` and is created automatically.
-JPA updates the schema as entities are added.
+By default, the application connects to `jdbc:postgresql://localhost:5432/crud-demo`
+as `postgres`. Override the defaults with `DB_URL`, `DB_USERNAME`, and
+`DB_PASSWORD` (for example, in the IntelliJ run configuration's environment
+variables). The application updates the schema as entities are added; users are
+stored in the `public.users` table.
 
-Spring Security is included. Until application-specific security is configured,
-Spring Boot uses its generated development password, which is printed in the
-application startup log.
+All endpoints require HTTP Basic authentication. The default development
+username is `user`; Spring Boot generates a password and prints it in the
+application startup log. Replace the development credentials before deploying
+the application.
