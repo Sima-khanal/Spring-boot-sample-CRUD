@@ -1,14 +1,12 @@
 package com.example.CRUDSpringBootDemo.controller;
 
 import com.example.CRUDSpringBootDemo.dto.request.UserCreateRequest;
-import com.example.CRUDSpringBootDemo.entity.User;
-import com.example.CRUDSpringBootDemo.repository.UserRepository;
-import com.example.CRUDSpringBootDemo.validation.UserCreateValidation;
+import com.example.CRUDSpringBootDemo.dto.response.ApiResponse;
+import com.example.CRUDSpringBootDemo.dto.response.UserResponse;
+import com.example.CRUDSpringBootDemo.service.UserService;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.web.server.ResponseStatusException;
 
-import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
 
@@ -16,90 +14,37 @@ import java.util.UUID;
 @RequestMapping("/api/users")
 public class UserController {
 
-    private final UserRepository userRepository;
-    private final UserCreateValidation userCreateValidation;
+    private final UserService userService;
 
-    public UserController(UserRepository userRepository, UserCreateValidation userCreateValidation) {
-        this.userRepository = userRepository;
-        this.userCreateValidation = userCreateValidation;
+    public UserController(UserService userService) {
+        this.userService = userService;
     }
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public User createUser(@RequestBody User user) {
-        validate(user);
-
-        if (userRepository.existsByEmailIgnoreCase(user.getEmail())) {
-            throw new ResponseStatusException(
-                    HttpStatus.CONFLICT, "Email already exists"
-            );
-        }
-
-        User newUser = new User();
-        newUser.setFirstName(user.getFirstName().trim());
-        newUser.setLastName(user.getLastName().trim());
-        newUser.setEmail(user.getEmail().trim().toLowerCase());
-        return userRepository.save(newUser);
+    public ApiResponse<UserResponse> createUser(@RequestBody UserCreateRequest request) {
+        return ApiResponse.success(userService.create(request), "User created");
     }
 
     @GetMapping
-    public List<User> getAllUsers() {
-        return userRepository.findAllByDeletedIsNull();
+    public ApiResponse<List<UserResponse>> getAllUsers() {
+        return ApiResponse.success(userService.getAll(), "Users fetched");
     }
 
     @GetMapping("/{id}")
-    public User getUserById(@PathVariable UUID id) {
-        return userRepository.findById(id)
-                .filter(user -> user.getDeleted() == null)
-                .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.NOT_FOUND,
-                        "User not found with id " + id
-                ));
+    public ApiResponse<UserResponse> getUserById(@PathVariable UUID id) {
+        return ApiResponse.success(userService.getById(id), "User fetched");
     }
 
     @PutMapping("/{id}")
-    public User updateUser(@PathVariable UUID id, @RequestBody User request) {
-        validate(request);
-
-        User existingUser = userRepository.findById(id)
-                .filter(user -> user.getDeleted() == null)
-                .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.NOT_FOUND,
-                        "User not found with id " + id
-                ));
-
-        String email = request.getEmail().trim().toLowerCase();
-
-        if (userRepository.existsByEmailIgnoreCaseAndIdNot(email, id)) {
-            throw new ResponseStatusException(
-                    HttpStatus.CONFLICT, "Email already exists"
-            );
-        }
-
-        existingUser.setFirstName(request.getFirstName().trim());
-        existingUser.setLastName(request.getLastName().trim());
-        existingUser.setEmail(email);
-
-        return userRepository.save(existingUser);
+    public ApiResponse<UserResponse> updateUser(@PathVariable UUID id,
+                                                @RequestBody UserCreateRequest request) {
+        return ApiResponse.success(userService.update(id, request), "User updated");
     }
 
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deleteUser(@PathVariable UUID id) {
-        User user = userRepository.findById(id)
-                .filter(existingUser -> existingUser.getDeleted() == null)
-                .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.NOT_FOUND,
-                        "User not found with id " + id
-                ));
-
-        user.setDeleted(LocalDateTime.now());
-        userRepository.save(user);
-    }
-
-    private void validate(User user) {
-        userCreateValidation.validate(user == null ? null : new UserCreateRequest(
-                user.getFirstName(), user.getLastName(), user.getEmail()
-        ));
+        userService.delete(id);
     }
 }

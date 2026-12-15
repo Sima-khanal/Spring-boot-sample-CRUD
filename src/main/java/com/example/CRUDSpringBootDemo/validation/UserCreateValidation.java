@@ -1,7 +1,7 @@
 package com.example.CRUDSpringBootDemo.validation;
 
 import com.example.CRUDSpringBootDemo.dto.request.UserCreateRequest;
-import com.example.CRUDSpringBootDemo.exception.ValidationException;
+import com.example.CRUDSpringBootDemo.exceptions.ValidationException;
 import org.springframework.stereotype.Component;
 
 import java.util.ArrayList;
@@ -50,7 +50,6 @@ public class UserCreateValidation {
                 && lastName.trim().length() <= MAX_NAME_LENGTH;
     }
 
-    // Format check only. Uniqueness is checked in the service (checkUniqueEmail).
     private boolean validateEmail(String email) {
         return email != null
                 && !email.isBlank()

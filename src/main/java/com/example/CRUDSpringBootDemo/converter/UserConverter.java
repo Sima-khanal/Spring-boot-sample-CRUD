@@ -19,6 +19,13 @@ public class UserConverter {
         return entity;
     }
 
+    // Request -> copy values onto an EXISTING entity for UPDATE
+    public void convertRequestToEntityForUpdate(User entity, UserCreateRequest request) {
+        entity.setFirstName(request.getFirstName().trim());
+        entity.setLastName(request.getLastName().trim());
+        entity.setEmail(request.getEmail().trim().toLowerCase());
+    }
+
     // Entity -> response sent back to the client
     public UserResponse convertEntityToResponse(User entity) {
         UserResponse response = new UserResponse();

@@ -1,4 +1,4 @@
-package com.example.CRUDSpringBootDemo.exception;
+package com.example.CRUDSpringBootDemo.exceptions;
 
 import com.example.CRUDSpringBootDemo.dto.response.ApiResponse;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -19,6 +19,13 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ApiResponse<List<String>>> handleValidation(ValidationException ex) {
         return ResponseEntity.status(HttpStatus.BAD_REQUEST)
                 .body(ApiResponse.failure(ex.getErrors(), ex.getMessage()));
+    }
+
+    // 404: user not found (or soft-deleted)
+    @ExceptionHandler(UserNotFoundException.class)
+    public ResponseEntity<ApiResponse<Object>> handleUserNotFound(UserNotFoundException ex) {
+        return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                .body(ApiResponse.failure(null, ex.getMessage()));
     }
 
     // 409: email already used

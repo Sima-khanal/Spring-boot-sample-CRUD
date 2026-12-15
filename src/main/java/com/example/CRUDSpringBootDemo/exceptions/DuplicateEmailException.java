@@ -1,4 +1,4 @@
-package com.example.CRUDSpringBootDemo.exception;
+package com.example.CRUDSpringBootDemo.exceptions;
 
 public class DuplicateEmailException extends RuntimeException {
 
