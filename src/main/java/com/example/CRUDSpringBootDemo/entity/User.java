@@ -3,9 +3,22 @@ package com.example.CRUDSpringBootDemo.entity;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Table;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 
+/**
+ * User - JPA entity mapped to the "users" table.
+ *
+ * @author seemakhanal608@gmail.com
+ * @since Dec 16, 2026
+ * @version 1.0.0
+ */
 @Entity
 @Table(name = "users")
+@Getter
+@Setter
+@NoArgsConstructor
 public class User extends AbstractEntity {
 
     @Column(name = "first_name", nullable = false)
@@ -16,16 +29,4 @@ public class User extends AbstractEntity {
 
     @Column(name = "email", unique = true, nullable = false)
     private String email;
-
-    public User() {
-    }
-
-    public String getFirstName() { return firstName; }
-    public void setFirstName(String firstName) { this.firstName = firstName; }
-
-    public String getLastName() { return lastName; }
-    public void setLastName(String lastName) { this.lastName = lastName; }
-
-    public String getEmail() { return email; }
-    public void setEmail(String email) { this.email = email; }
 }

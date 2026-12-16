@@ -11,12 +11,28 @@ import com.example.CRUDSpringBootDemo.validation.UserCreateValidation;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+/**
+ * UserServiceImpl - default implementation of UserService.
+ *
+ * @author seemakhanal608@gmail.com
+ * @since Dec 16, 2026
+ * @version 1.0.0
+ */
+
 @Service
 public class UserServiceImpl implements UserService {
 
     private final UserRepository userRepository;
     private final UserCreateValidation userCreateValidation;
     private final UserConverter userConverter;
+
+    /**
+     * Creates the service with its dependencies.
+     *
+     * @param userRepository       repository for user persistence
+     * @param userCreateValidation validator for create requests
+     * @param userConverter        converter between entity and DTOs
+     */
 
     public UserServiceImpl(UserRepository userRepository,
                            UserCreateValidation userCreateValidation,
@@ -25,6 +41,10 @@ public class UserServiceImpl implements UserService {
         this.userCreateValidation = userCreateValidation;
         this.userConverter = userConverter;
     }
+
+    /**
+     * {@inheritDoc}
+     */
 
     @Override
     @Transactional
@@ -39,6 +59,13 @@ public class UserServiceImpl implements UserService {
         User saved = userRepository.save(entity);
         return userConverter.convertEntityToResponse(saved);
     }
+
+    /**
+     * Ensures no existing user already uses the given email.
+     *
+     * @param email the email to check
+     * @throws DuplicateEmailException if the email is already in use
+     */
 
     private void checkUniqueEmail(String email) {
         if (userRepository.existsByEmailIgnoreCase(email)) {

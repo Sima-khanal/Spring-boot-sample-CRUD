@@ -1,7 +1,20 @@
 package com.example.CRUDSpringBootDemo.dto.response;
+
+import lombok.Getter;
+import lombok.Setter;
+
 import java.time.LocalDateTime;
 import java.util.UUID;
 
+/**
+ * UserResponse - response payload representing a user.
+ *
+ * @author seemakhanal608@gmail.com
+ * @since Dec 16, 2026
+ * @version 1.0.0
+ */
+@Getter
+@Setter
 public class UserResponse {
 
     private UUID id;
@@ -10,22 +23,4 @@ public class UserResponse {
     private String email;
     private LocalDateTime created;
     private LocalDateTime modified;
-
-    public UUID getId() { return id; }
-    public void setId(UUID id) { this.id = id; }
-
-    public String getFirstName() { return firstName; }
-    public void setFirstName(String firstName) { this.firstName = firstName; }
-
-    public String getLastName() { return lastName; }
-    public void setLastName(String lastName) { this.lastName = lastName; }
-
-    public String getEmail() { return email; }
-    public void setEmail(String email) { this.email = email; }
-
-    public LocalDateTime getCreated() { return created; }
-    public void setCreated(LocalDateTime created) { this.created = created; }
-
-    public LocalDateTime getModified() { return modified; }
-    public void setModified(LocalDateTime modified) { this.modified = modified; }
 }
