@@ -3,6 +3,7 @@ package com.example.CRUDSpringBootDemo.converter;
 import com.example.CRUDSpringBootDemo.dto.request.UserCreateRequest;
 import com.example.CRUDSpringBootDemo.dto.response.UserResponse;
 import com.example.CRUDSpringBootDemo.entity.User;
+import com.example.CRUDSpringBootDemo.validation.UserCreateValidation;
 import org.springframework.stereotype.Component;
 
 /**
@@ -15,14 +16,29 @@ import org.springframework.stereotype.Component;
 @Component
 public class UserConverter {
 
+    private final UserCreateValidation userCreateValidation;
+
     /**
-     * Converts a create request into a new User entity ready for insertion.
+     * Creates the converter with its validation dependency.
+     *
+     * @param userCreateValidation validator for create requests
+     */
+    public UserConverter(UserCreateValidation userCreateValidation) {
+        this.userCreateValidation = userCreateValidation;
+    }
+
+    /**
+     * Validates the create request (in-memory validation) and then converts it into a new
+     * User entity ready for insertion.
      * First name and last name are trimmed; email is trimmed and lower-cased.
      *
      * @param request the user create request payload
      * @return a new, unsaved User entity populated from the request
+     * @throws com.example.CRUDSpringBootDemo.exceptions.CRUDException with status 400 if the request is invalid
      */
     public User convertRequestToEntityForInsert(UserCreateRequest request) {
+        userCreateValidation.validate(request);
+
         User entity = new User();
         entity.setFirstName(request.getFirstName().trim());
         entity.setLastName(request.getLastName().trim());

@@ -23,28 +23,16 @@ import java.util.List;
 public class GlobalExceptionHandler {
 
     /**
-     * Handles validation failures (400): first name / last name / email failed validation.
+     * Handles every application error thrown as {@link CRUDException}. The HTTP status
+     * comes from the exception itself (400 for validation, 409 for duplicate email).
      *
-     * @param ex the validation exception
-     * @return 400 response containing the list of validation errors
+     * @param ex the application exception
+     * @return response with the exception's status, message and error list
      */
-    @ExceptionHandler(ValidationException.class)
-    public ResponseEntity<ApiResponse<List<String>>> handleValidation(ValidationException ex) {
-        return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+    @ExceptionHandler(CRUDException.class)
+    public ResponseEntity<ApiResponse<List<String>>> handleOther(CRUDException ex) {
+        return ResponseEntity.status(ex.getStatus())
                 .body(ApiResponse.failure(ex.getErrors(), ex.getMessage()));
-    }
-
-    /**
-     * Handles an already-used email (409).
-     *
-     * @param ex the duplicate email exception
-     * @return 409 response with the conflict message
-     */
-
-    @ExceptionHandler(DuplicateEmailException.class)
-    public ResponseEntity<ApiResponse<Object>> handleDuplicateEmail(DuplicateEmailException ex) {
-        return ResponseEntity.status(HttpStatus.CONFLICT)
-                .body(ApiResponse.failure(null, ex.getMessage()));
     }
 
     /**

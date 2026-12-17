@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.*;
  * @since Dec 16, 2026
  * @version 1.0.0
  */
+
 @RestController
 @RequestMapping("/api/users")
 public class UserController {

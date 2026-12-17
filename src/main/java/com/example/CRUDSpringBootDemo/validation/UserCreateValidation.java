@@ -1,7 +1,8 @@
 package com.example.CRUDSpringBootDemo.validation;
 
 import com.example.CRUDSpringBootDemo.dto.request.UserCreateRequest;
-import com.example.CRUDSpringBootDemo.exceptions.ValidationException;
+import com.example.CRUDSpringBootDemo.exceptions.CRUDException;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Component;
 
 import java.util.ArrayList;
@@ -9,7 +10,9 @@ import java.util.List;
 import java.util.regex.Pattern;
 
 /**
- * UserCreateValidation - validates the user create request (names and email).
+ * UserCreateValidation - the one place that holds every in-memory (instant) validation of the
+ * user create request: first name, last name and email. These checks need no database.
+ * Checks that need the repository (such as a unique email) are business validation and stay in the service.
  *
  * @author seemakhanal608@gmail.com
  * @since Dec 16, 2026
@@ -27,12 +30,13 @@ public class UserCreateValidation {
      * Validates the create request and throws if any field is invalid.
      *
      * @param request the user create request to validate
-     * @throws ValidationException if the request is null or any field fails validation
+     * @throws CRUDException with status 400 if the request is null or any field fails validation
      */
 
     public void validate(UserCreateRequest request) {
         if (request == null) {
-            throw new ValidationException(List.of("Request body is required"));
+            throw new CRUDException(HttpStatus.BAD_REQUEST, "Validation failed",
+                    List.of("Request body is required"));
         }
 
         List<String> errors = new ArrayList<>();
@@ -48,7 +52,7 @@ public class UserCreateValidation {
         }
 
         if (!errors.isEmpty()) {
-            throw new ValidationException(errors);
+            throw new CRUDException(HttpStatus.BAD_REQUEST, "Validation failed", errors);
         }
     }
 
