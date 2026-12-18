@@ -1,4 +1,22 @@
 package com.example.CRUDSpringBootDemo.dto.response;
+
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+
+/**
+ * ApiResponse - generic wrapper for every API response (status, data, message).
+ *
+ * @param <T> the type of the response data
+ * @author seemakhanal608@gmail.com
+ * @since Dec 16, 2026
+ * @version 1.0.0
+ */
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
 public class ApiResponse<T> {
 
     public static final String SUCCESS = "SUCCESS";
@@ -8,30 +26,28 @@ public class ApiResponse<T> {
     private T data;
     private String message;
 
-    public ApiResponse() {
-    }
-
-    public ApiResponse(String status, T data, String message) {
-        this.status = status;
-        this.data = data;
-        this.message = message;
-    }
-
-    // Shortcuts so you can write ApiResponse.success(user, "Created")
+    /**
+     * Creates a successful response.
+     * Shortcut so you can write {@code ApiResponse.success(user, "Created")}.
+     *
+     * @param data    the response data
+     * @param message a human-readable message
+     * @param <T>     the type of the response data
+     * @return an ApiResponse with status {@link #SUCCESS}
+     */
     public static <T> ApiResponse<T> success(T data, String message) {
         return new ApiResponse<>(SUCCESS, data, message);
     }
 
+    /**
+     * Creates a failure response.
+     *
+     * @param data    optional data describing the failure (e.g. a list of errors), may be null
+     * @param message a human-readable message
+     * @param <T>     the type of the response data
+     * @return an ApiResponse with status {@link #FAILURE}
+     */
     public static <T> ApiResponse<T> failure(T data, String message) {
         return new ApiResponse<>(FAILURE, data, message);
     }
-
-    public String getStatus() { return status; }
-    public void setStatus(String status) { this.status = status; }
-
-    public T getData() { return data; }
-    public void setData(T data) { this.data = data; }
-
-    public String getMessage() { return message; }
-    public void setMessage(String message) { this.message = message; }
 }
