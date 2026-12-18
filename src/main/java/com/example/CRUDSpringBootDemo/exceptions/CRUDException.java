@@ -1,45 +1,31 @@
 package com.example.CRUDSpringBootDemo.exceptions;
 
 import lombok.Getter;
-import org.springframework.http.HttpStatus;
-
-import java.util.List;
 
 /**
- * CRUDException - single, centralized exception for the whole application.
- * Every validation or business problem is thrown as this exception together with the
- * HTTP status it should return; {@link GlobalExceptionHandler} turns it into the response.
+ * CRUDException - the exception thrown for every known validation or business problem.
+ * It carries one {@link CRUDExceptions} entry (code, HTTP status, readable message);
+ * {@link GlobalExceptionHandler} turns it into the API response.
+ * <p>
+ * The Java exception message is {@code "code:NAME"} (e.g. {@code CRUD:10007:EMAIL_ALREADY_EXISTS}),
+ * so logs are easy to search, while the client only gets the readable message.
  *
  * @author seemakhanal608@gmail.com
  * @since Dec 16, 2026
- * @version 1.0.0
+ * @version 2.0.0
  */
 @Getter
-public class CRUDException extends RuntimeException {
+public class CRUDException extends ServerException {
 
-    private final HttpStatus status;
-    private final List<String> errors;
-
-    /**
-     * Creates the exception with a status and a single message.
-     *
-     * @param status  the HTTP status to return to the client
-     * @param message a short message describing the problem
-     */
-    public CRUDException(HttpStatus status, String message) {
-        this(status, message, null);
-    }
+    private final CRUDExceptions error;
 
     /**
-     * Creates the exception with a status, a message and a list of detailed errors.
+     * Creates the exception for the given error.
      *
-     * @param status  the HTTP status to return to the client
-     * @param message a short message describing the problem
-     * @param errors  detailed error messages (for example every failed validation), or null
+     * @param error the error from the central list
      */
-    public CRUDException(HttpStatus status, String message, List<String> errors) {
-        super(message);
-        this.status = status;
-        this.errors = errors == null ? null : List.copyOf(errors);
+    public CRUDException(CRUDExceptions error) {
+        super(error.getCode() + ":" + error.name());
+        this.error = error;
     }
 }
