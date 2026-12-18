@@ -14,7 +14,7 @@ import org.springframework.http.HttpStatus;
  *
  * @author seemakhanal608@gmail.com
  * @since Dec 17, 2026
- * @version 2.0.0
+ * @version 2.1.0
  */
 @Getter
 public enum CRUDExceptions {
@@ -23,6 +23,7 @@ public enum CRUDExceptions {
     SOMETHING_WENT_WRONG("CRUD:00001", HttpStatus.INTERNAL_SERVER_ERROR, "Something went wrong"),
     REQUEST_BODY_REQUIRED("CRUD:00002", HttpStatus.BAD_REQUEST, "Request body is missing or malformed"),
     DATA_CONFLICT("CRUD:00003", HttpStatus.CONFLICT, "A record with the same unique value already exists"),
+    VALIDATION_FAILED("CRUD:00004", HttpStatus.BAD_REQUEST, "Validation failed"),
 
     // User specific error code(CRUD:1xxxxN)
     FIRST_NAME_IS_NULL_OR_EMPTY("CRUD:10001", HttpStatus.BAD_REQUEST, "First name is required"),
