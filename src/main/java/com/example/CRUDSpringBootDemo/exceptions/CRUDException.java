@@ -12,8 +12,9 @@ import lombok.Getter;
  *
  * @author seemakhanal608@gmail.com
  * @since Dec 16, 2026
- * @version 2.0.0
+ * @version 1.0.0
  */
+
 @Getter
 public class CRUDException extends ServerException {
 
