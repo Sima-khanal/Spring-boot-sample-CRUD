@@ -4,7 +4,9 @@ import com.example.CRUDSpringBootDemo.dto.request.UserCreateRequest;
 import com.example.CRUDSpringBootDemo.dto.response.ApiResponse;
 import com.example.CRUDSpringBootDemo.dto.response.UserResponse;
 import com.example.CRUDSpringBootDemo.service.UserService;
+import com.example.CRUDSpringBootDemo.validation.ValidationGroups;
 import org.springframework.http.HttpStatus;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 /**
@@ -31,14 +33,15 @@ public class UserController {
     }
 
     /**
-     * Creates a new user.
+     * Creates a new user. The request body is validated first (see the annotations on
+     * {@link UserCreateRequest}); if any rule fails, this method is not called.
      *
      * @param request the user create request body
      * @return API response containing the created user
      */
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public ApiResponse<UserResponse> createUser(@RequestBody UserCreateRequest request) {
+    public ApiResponse<UserResponse> createUser(@Validated(ValidationGroups.Create.class) @RequestBody UserCreateRequest request) {
         return ApiResponse.success(userService.create(request), "User created");
     }
 }

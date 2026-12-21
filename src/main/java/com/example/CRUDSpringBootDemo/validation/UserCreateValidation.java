@@ -6,23 +6,22 @@ import com.example.CRUDSpringBootDemo.exceptions.CRUDExceptions;
 import com.example.CRUDSpringBootDemo.exceptions.ExceptionUtils;
 import org.springframework.stereotype.Component;
 
-import java.util.ArrayList;
-import java.util.List;
 import java.util.regex.Pattern;
 
 /**
- * UserCreateValidation - the one place that holds every in-memory (instant) validation of the
- * user create request: first name, last name and email. These checks need no database.
- * Checks that need the repository (such as a unique email) are business validation and stay in the service.
+ * UserCreateValidation - second level (manual, server side) validation of the user create request.
  * <p>
- * Every check is its own small method that records its own specific {@link CRUDExceptions} code,
- * so each rule is easy to unit test and easy to trace from the code in the response.
- * All failing rules are collected first and then thrown together, so the client sees every
- * invalid field at once instead of fixing them one by one.
+ * Level 1 is Spring: the annotations on UserCreateRequest run before the controller method and
+ * return every failed field together. This class is level 2: the service side does not trust the
+ * caller, so it checks again before it queries or stores anything. It also protects the service when
+ * it is called from somewhere that has no annotation validation (another controller, a job, a test).
+ * <p>
+ * Level 2 stops at the first failing rule and throws one specific {@link CRUDExceptions} code.
+ * Checks that need the database (such as a unique email) are business validation and stay in the service.
  *
  * @author seemakhanal608@gmail.com
  * @since Dec 16, 2026
- * @version 3.0.0
+ * @version 4.0.0
  */
 
 @Component
@@ -33,44 +32,55 @@ public class UserCreateValidation {
             Pattern.compile("^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$");
 
     /**
-     * Validates the create request. Every rule is checked; if any fail, one exception is thrown
-     * with {@link CRUDExceptions#VALIDATION_FAILED} and the full list of failures in its data.
+     * Validates the create request and throws on the first rule that fails.
      *
      * @param request the user create request to validate
-     * @throws CRUDException with status 400 if the request is null or any field fails validation
+     * @throws CRUDException with status 400 for the first failing rule
      */
 
     public void validate(UserCreateRequest request) {
+        // Old logic (collect every error, then throw them together) is not needed any more:
+        // Spring annotations on UserCreateRequest already return all failed fields (level 1).
+//        if (request == null) {
+//            throw ExceptionUtils.getException(CRUDExceptions.REQUEST_BODY_REQUIRED);
+//        }
+//
+//        List<CRUDExceptions> errors = new ArrayList<>();
+//
+//        validateFirstName(request.getFirstName(), errors);
+//        validateLastName(request.getLastName(), errors);
+//        validateEmail(request.getEmail(), errors);
+//
+//        if (!errors.isEmpty()) {
+//            List<String> details = errors.stream()
+//                    .map(error -> error.getMessage() + " [" + error.getCode() + "]")
+//                    .toList();
+//            ExceptionUtils.throwExceptionWithData(details, CRUDExceptions.VALIDATION_FAILED);
+//        }
+
+        // Level 2: stops at the first failing rule and throws one specific error.
         if (request == null) {
             throw ExceptionUtils.getException(CRUDExceptions.REQUEST_BODY_REQUIRED);
         }
 
-        List<CRUDExceptions> errors = new ArrayList<>();
-
-        validateFirstName(request.getFirstName(), errors);
-        validateLastName(request.getLastName(), errors);
-        validateEmail(request.getEmail(), errors);
-
-        if (!errors.isEmpty()) {
-            List<String> details = errors.stream()
-                    .map(error -> error.getMessage() + " [" + error.getCode() + "]")
-                    .toList();
-            ExceptionUtils.throwExceptionWithData(details, CRUDExceptions.VALIDATION_FAILED);
-        }
+        validateFirstName(request.getFirstName());
+        validateLastName(request.getLastName());
+        validateEmail(request.getEmail());
     }
 
     /**
      * Validates the first name: not null, not blank, not too long.
      *
      * @param firstName the first name to check
-     * @param errors    the list the failed rule (FIRST_NAME_IS_NULL_OR_EMPTY or FIRST_NAME_TOO_LONG) is added to
+     * @throws CRUDException FIRST_NAME_IS_NULL_OR_EMPTY or FIRST_NAME_TOO_LONG
      */
 
-    private void validateFirstName(String firstName, List<CRUDExceptions> errors) {
+    private void validateFirstName(String firstName) {
         if (firstName == null || firstName.isBlank()) {
-            errors.add(CRUDExceptions.FIRST_NAME_IS_NULL_OR_EMPTY);
-        } else if (firstName.trim().length() > MAX_NAME_LENGTH) {
-            errors.add(CRUDExceptions.FIRST_NAME_TOO_LONG);
+            throw ExceptionUtils.getException(CRUDExceptions.FIRST_NAME_IS_NULL_OR_EMPTY);
+        }
+        if (firstName.trim().length() > MAX_NAME_LENGTH) {
+            throw ExceptionUtils.getException(CRUDExceptions.FIRST_NAME_TOO_LONG);
         }
     }
 
@@ -78,29 +88,31 @@ public class UserCreateValidation {
      * Validates the last name: not null, not blank, not too long.
      *
      * @param lastName the last name to check
-     * @param errors   the list the failed rule (LAST_NAME_IS_NULL_OR_EMPTY or LAST_NAME_TOO_LONG) is added to
+     * @throws CRUDException LAST_NAME_IS_NULL_OR_EMPTY or LAST_NAME_TOO_LONG
      */
 
-    private void validateLastName(String lastName, List<CRUDExceptions> errors) {
+    private void validateLastName(String lastName) {
         if (lastName == null || lastName.isBlank()) {
-            errors.add(CRUDExceptions.LAST_NAME_IS_NULL_OR_EMPTY);
-        } else if (lastName.trim().length() > MAX_NAME_LENGTH) {
-            errors.add(CRUDExceptions.LAST_NAME_TOO_LONG);
+            throw ExceptionUtils.getException(CRUDExceptions.LAST_NAME_IS_NULL_OR_EMPTY);
+        }
+        if (lastName.trim().length() > MAX_NAME_LENGTH) {
+            throw ExceptionUtils.getException(CRUDExceptions.LAST_NAME_TOO_LONG);
         }
     }
 
     /**
      * Validates the email: not null, not blank, matches the email pattern.
      *
-     * @param email  the email to check
-     * @param errors the list the failed rule (EMAIL_IS_NULL_OR_EMPTY or INVALID_EMAIL_FORMAT) is added to
+     * @param email the email to check
+     * @throws CRUDException EMAIL_IS_NULL_OR_EMPTY or INVALID_EMAIL_FORMAT
      */
 
-    private void validateEmail(String email, List<CRUDExceptions> errors) {
+    private void validateEmail(String email) {
         if (email == null || email.isBlank()) {
-            errors.add(CRUDExceptions.EMAIL_IS_NULL_OR_EMPTY);
-        } else if (!EMAIL_PATTERN.matcher(email.trim()).matches()) {
-            errors.add(CRUDExceptions.INVALID_EMAIL_FORMAT);
+            throw ExceptionUtils.getException(CRUDExceptions.EMAIL_IS_NULL_OR_EMPTY);
+        }
+        if (!EMAIL_PATTERN.matcher(email.trim()).matches()) {
+            throw ExceptionUtils.getException(CRUDExceptions.INVALID_EMAIL_FORMAT);
         }
     }
 }

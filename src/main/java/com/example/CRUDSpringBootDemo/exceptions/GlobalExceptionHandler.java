@@ -5,8 +5,13 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.validation.FieldError;
+import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+
+import java.util.Comparator;
+import java.util.List;
 
 
 /**
@@ -37,6 +42,25 @@ public class GlobalExceptionHandler {
         Object data = ex instanceof CRUDExceptionWithData withData ? withData.getData() : null;
         log.warn("Request failed: {}", ex.getMessage());
         return build(error, data);
+    }
+
+    /**
+     * Handles request validation failures (400): the annotations on the request DTO
+     * (for example {@code @NotBlank} on UserCreateRequest) failed. Every failed rule is returned
+     * in {@code data}, so the client sees all invalid fields at once.
+     *
+     * @param ex the exception holding every failed field rule
+     * @return 400 response with {@code VALIDATION_FAILED} and the list of failed rules in data
+     */
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    public ResponseEntity<ApiResponse<Object>> handleBeanValidation(MethodArgumentNotValidException ex) {
+        List<String> details = ex.getBindingResult().getFieldErrors().stream()
+                .map(FieldError::getDefaultMessage)
+                .sorted(Comparator.nullsLast(Comparator.naturalOrder()))
+                .map(this::toDetail)
+                .toList();
+        log.warn("Request validation failed: {}", details);
+        return build(CRUDExceptions.VALIDATION_FAILED, details);
     }
 
     /**
@@ -74,6 +98,25 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ApiResponse<Object>> handleOther(Exception ex) {
         log.error("Unexpected error", ex);
         return build(CRUDExceptions.SOMETHING_WENT_WRONG, null);
+    }
+
+    /**
+     * Turns the message of a failed rule into the readable text with its code. The message on the
+     * DTO annotation is the NAME of a {@link CRUDExceptions} entry (for example FIRST_NAME_IS_NULL_OR_EMPTY).
+     *
+     * @param key the annotation message, normally the name of a CRUDExceptions entry
+     * @return for example {@code First name is required [CRUD:10001]}; the key itself if it is not an entry name
+     */
+    private String toDetail(String key) {
+        if (key == null) {
+            return "Invalid value";
+        }
+        try {
+            CRUDExceptions error = CRUDExceptions.valueOf(key);
+            return error.getMessage() + " [" + error.getCode() + "]";
+        } catch (IllegalArgumentException ex) {
+            return key;
+        }
     }
 
     /**

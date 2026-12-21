@@ -14,8 +14,9 @@ import org.springframework.transaction.annotation.Transactional;
 
 /**
  * UserServiceImpl - default implementation of UserService.
- * In-memory validation is done by UserConverter; only business validation that needs the
- * repository (the unique email check) is done here.
+ * Validation happens in layers: level 1 is Spring (annotations on UserCreateRequest, before the controller
+ * method runs); level 2 is the manual validation inside UserConverter, run before anything is queried
+ * or stored; business validation that needs the repository (the unique email check) is done here.
  *
  * @author seemakhanal608@gmail.com
  * @since Dec 16, 2026
@@ -47,7 +48,7 @@ public class UserServiceImpl implements UserService {
     @Override
     @Transactional
     public UserResponse create(UserCreateRequest request) {
-        // converting also runs the in-memory validation (see UserConverter)
+        // converting also runs the level 2 (manual) validation, see UserConverter
         User entity = userConverter.convertRequestToEntityForInsert(request);
 
         // business validation: needs the repository

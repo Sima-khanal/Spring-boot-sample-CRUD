@@ -21,20 +21,20 @@ public class UserConverter {
     /**
      * Creates the converter with its validation dependency.
      *
-     * @param userCreateValidation validator for create requests
+     * @param userCreateValidation second level (manual) validator for create requests
      */
     public UserConverter(UserCreateValidation userCreateValidation) {
         this.userCreateValidation = userCreateValidation;
     }
 
     /**
-     * Validates the create request (in-memory validation) and then converts it into a new
-     * User entity ready for insertion.
+     * Validates the create request again (second level, manual validation, stops at the first
+     * failing rule) and then converts it into a new User entity ready for insertion.
      * First name and last name are trimmed; email is trimmed and lower-cased.
      *
      * @param request the user create request payload
      * @return a new, unsaved User entity populated from the request
-     * @throws com.example.CRUDSpringBootDemo.exceptions.CRUDException with status 400 if the request is invalid
+     * @throws com.example.CRUDSpringBootDemo.exceptions.CRUDException with status 400 for the first failing rule
      */
     public User convertRequestToEntityForInsert(UserCreateRequest request) {
         userCreateValidation.validate(request);
