@@ -10,10 +10,6 @@ package com.example.CRUDSpringBootDemo.validation;
  * @version 1.0.0
  */
 public interface ValidationGroups {
-
-    /**
-     * Rules that apply when creating a record.
-     */
-    interface Create {
-    }
+    interface Create {}
+    interface Update {}
 }

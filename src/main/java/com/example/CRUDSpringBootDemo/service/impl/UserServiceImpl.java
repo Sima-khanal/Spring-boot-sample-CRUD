@@ -6,11 +6,11 @@ import com.example.CRUDSpringBootDemo.dto.response.UserResponse;
 import com.example.CRUDSpringBootDemo.entity.User;
 import com.example.CRUDSpringBootDemo.exceptions.CRUDException;
 import com.example.CRUDSpringBootDemo.exceptions.CRUDExceptions;
-import com.example.CRUDSpringBootDemo.exceptions.ExceptionUtils;
 import com.example.CRUDSpringBootDemo.repository.UserRepository;
 import com.example.CRUDSpringBootDemo.service.UserService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import com.example.CRUDSpringBootDemo.exceptions.HelperUtils;
 
 /**
  * UserServiceImpl - default implementation of UserService.
@@ -67,7 +67,7 @@ public class UserServiceImpl implements UserService {
 
     private void checkUniqueEmail(String email) {
         if (userRepository.existsByEmailIgnoreCase(email)) {
-            ExceptionUtils.throwException(CRUDExceptions.EMAIL_ALREADY_EXISTS);
+            HelperUtils.throwException(CRUDExceptions.EMAIL_ALREADY_EXISTS);
         }
     }
 }

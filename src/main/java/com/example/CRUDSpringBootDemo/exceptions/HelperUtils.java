@@ -11,12 +11,12 @@ package com.example.CRUDSpringBootDemo.exceptions;
  * @since Dec 17, 2026
  * @version 1.0.0
  */
-public final class ExceptionUtils {
+public final class HelperUtils {
 
     /**
      * Utility class, not meant to be instantiated.
      */
-    private ExceptionUtils() {
+    private HelperUtils() {
     }
 
     /**
