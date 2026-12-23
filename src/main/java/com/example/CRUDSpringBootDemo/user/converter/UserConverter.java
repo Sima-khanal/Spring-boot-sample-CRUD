@@ -1,9 +1,12 @@
 package com.example.CRUDSpringBootDemo.user.converter;
 
+import com.example.CRUDSpringBootDemo.core.exceptions.CRUDExceptions;
+import com.example.CRUDSpringBootDemo.core.exceptions.HelperUtils;
 import com.example.CRUDSpringBootDemo.user.dto.request.UserCreateRequest;
 import com.example.CRUDSpringBootDemo.user.dto.response.UserResponse;
 import com.example.CRUDSpringBootDemo.user.entity.User;
-import com.example.CRUDSpringBootDemo.user.validation.UserCreateValidation;
+import com.example.CRUDSpringBootDemo.user.repository.UserRepository;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 
 /**
@@ -13,19 +16,21 @@ import org.springframework.stereotype.Component;
  * @since Dec 16, 2026
  * @version 1.0.0
  */
+@Slf4j
 @Component
 public class UserConverter {
 
-    private final UserCreateValidation userCreateValidation;
+    private final UserRepository userRepository;
 
     /**
      * Creates the converter with its validation dependency.
      *
-     * @param userCreateValidation second level (manual) validator for create requests
+     * @param userRepository second level (manual) validator for create requests
      */
-    public UserConverter(UserCreateValidation userCreateValidation) {
-        this.userCreateValidation = userCreateValidation;
+    public UserConverter(UserRepository userRepository) {
+        this.userRepository = userRepository;
     }
+
 
     /**
      * Validates the create request again (second level, manual validation, stops at the first
@@ -37,12 +42,15 @@ public class UserConverter {
      * @throws com.example.CRUDSpringBootDemo.core.exceptions.CRUDException with status 400 for the first failing rule
      */
     public User convertRequestToEntityForInsert(UserCreateRequest request) {
-        userCreateValidation.validate(request);
-
         User entity = new User();
         entity.setFirstName(request.getFirstName().trim());
         entity.setLastName(request.getLastName().trim());
         entity.setEmail(request.getEmail().trim().toLowerCase());
+
+        if (userRepository.existsByEmailIgnoreCase(entity.getEmail())) {
+            log.warn("Create user failed: email already exists ({})", entity.getEmail());
+            HelperUtils.throwException(CRUDExceptions.EMAIL_ALREADY_EXISTS);
+        }
         return entity;
     }
 

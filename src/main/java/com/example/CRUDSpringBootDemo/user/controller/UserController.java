@@ -1,10 +1,12 @@
 package com.example.CRUDSpringBootDemo.user.controller;
 
+import com.example.CRUDSpringBootDemo.core.exceptions.CRUDException;
 import com.example.CRUDSpringBootDemo.user.dto.request.UserCreateRequest;
 import com.example.CRUDSpringBootDemo.user.dto.response.ApiResponse;
 import com.example.CRUDSpringBootDemo.user.dto.response.UserResponse;
 import com.example.CRUDSpringBootDemo.user.service.UserService;
 import com.example.CRUDSpringBootDemo.core.validation.ValidationGroups;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
@@ -17,6 +19,7 @@ import org.springframework.web.bind.annotation.*;
  * @version 1.0.0
  */
 
+@Slf4j
 @RestController
 @RequestMapping("/api/users")
 public class UserController {
@@ -42,6 +45,14 @@ public class UserController {
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public ApiResponse<UserResponse> createUser(@Validated(ValidationGroups.Create.class) @RequestBody UserCreateRequest request) {
-        return ApiResponse.success(userService.create(request), "User created");
+        log.info("POST /api/users - create user request received");
+        try {
+            UserResponse response = userService.create(request);
+            log.info("POST /api/users - user created with id {}", response.getId());
+            return ApiResponse.success(response, "User created");
+        } catch (CRUDException ex) {
+            log.warn("POST /api/users - create user failed: {}", ex.getMessage());
+            throw ex;
+        }
     }
 }

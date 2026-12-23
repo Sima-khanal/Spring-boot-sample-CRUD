@@ -18,7 +18,7 @@ public interface UserService {
      *
      * @param request the user create request
      * @return the created user as a response DTO
-     * @throws com.example.CRUDSpringBootDemo.exceptions.CRUDException with status 400 if the request is invalid, or 409 if the email already exists
+     * @throws com.example.CRUDSpringBootDemo.core.exceptions.CRUDException with status 400 if the request is invalid, or 409 if the email already exists
      */
 
     UserResponse create(UserCreateRequest request);
