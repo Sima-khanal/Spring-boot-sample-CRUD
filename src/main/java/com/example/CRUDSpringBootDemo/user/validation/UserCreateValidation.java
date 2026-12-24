@@ -1,0 +1,50 @@
+package com.example.CRUDSpringBootDemo.user.validation;
+
+import com.example.CRUDSpringBootDemo.user.dto.request.UserCreateRequest;
+import com.example.CRUDSpringBootDemo.core.exceptions.CRUDException;
+import com.example.CRUDSpringBootDemo.core.exceptions.CRUDExceptions;
+import com.example.CRUDSpringBootDemo.core.exceptions.HelperUtils;
+import org.springframework.stereotype.Component;
+
+import java.util.regex.Pattern;
+
+@Component
+public class UserCreateValidation {
+
+    private static final int MAX_NAME_LENGTH = 50;
+    private static final Pattern EMAIL_PATTERN =
+            Pattern.compile("^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$");
+
+    public void validate(UserCreateRequest request) {
+        validateFirstName(request.getFirstName());
+        validateLastName(request.getLastName());
+        validateEmail(request.getEmail());
+    }
+
+    private void validateFirstName(String firstName) {
+        if (firstName == null || firstName.isBlank()) {
+            throw HelperUtils.getException(CRUDExceptions.FIRST_NAME_IS_NULL_OR_EMPTY);
+        }
+        if (firstName.trim().length() > MAX_NAME_LENGTH) {
+            throw HelperUtils.getException(CRUDExceptions.FIRST_NAME_TOO_LONG);
+        }
+    }
+
+    private void validateLastName(String lastName) {
+        if (lastName == null || lastName.isBlank()) {
+            throw HelperUtils.getException(CRUDExceptions.LAST_NAME_IS_NULL_OR_EMPTY);
+        }
+        if (lastName.trim().length() > MAX_NAME_LENGTH) {
+            throw HelperUtils.getException(CRUDExceptions.LAST_NAME_TOO_LONG);
+        }
+    }
+
+    private void validateEmail(String email) {
+        if (email == null || email.isBlank()) {
+            throw HelperUtils.getException(CRUDExceptions.EMAIL_IS_NULL_OR_EMPTY);
+        }
+        if (!EMAIL_PATTERN.matcher(email.trim()).matches()) {
+            throw HelperUtils.getException(CRUDExceptions.INVALID_EMAIL_FORMAT);
+        }
+    }
+}
