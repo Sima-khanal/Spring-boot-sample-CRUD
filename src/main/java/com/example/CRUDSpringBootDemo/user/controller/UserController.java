@@ -1,6 +1,5 @@
 package com.example.CRUDSpringBootDemo.user.controller;
 
-import com.example.CRUDSpringBootDemo.core.exceptions.CRUDException;
 import com.example.CRUDSpringBootDemo.user.dto.request.UserCreateRequest;
 import com.example.CRUDSpringBootDemo.user.dto.response.ApiResponse;
 import com.example.CRUDSpringBootDemo.user.dto.response.UserResponse;
@@ -46,13 +45,8 @@ public class UserController {
     @ResponseStatus(HttpStatus.CREATED)
     public ApiResponse<UserResponse> createUser(@Validated(ValidationGroups.Create.class) @RequestBody UserCreateRequest request) {
         log.info("POST /api/users - create user request received");
-        try {
-            UserResponse response = userService.create(request);
-            log.info("POST /api/users - user created with id {}", response.getId());
-            return ApiResponse.success(response, "User created");
-        } catch (CRUDException ex) {
-            log.warn("POST /api/users - create user failed: {}", ex.getMessage());
-            throw ex;
-        }
+        UserResponse response = userService.create(request);
+        log.info("POST /api/users - user created with id {}", response.getId());
+        return ApiResponse.success(response, "User created");
     }
 }

@@ -4,7 +4,6 @@ import com.example.CRUDSpringBootDemo.user.converter.UserConverter;
 import com.example.CRUDSpringBootDemo.user.dto.request.UserCreateRequest;
 import com.example.CRUDSpringBootDemo.user.dto.response.UserResponse;
 import com.example.CRUDSpringBootDemo.user.entity.User;
-import com.example.CRUDSpringBootDemo.core.exceptions.CRUDException;
 import com.example.CRUDSpringBootDemo.user.repository.UserRepository;
 import com.example.CRUDSpringBootDemo.user.validation.UserCreateValidation;
 import lombok.extern.slf4j.Slf4j;
@@ -51,12 +50,7 @@ public class UserServiceImpl implements UserService {
     public UserResponse create(UserCreateRequest request) {
         log.info("Creating user");
 
-        try {
-            userCreateValidation.validate(request);
-        } catch (CRUDException ex) {
-            log.warn("Create user failed: validation error - {}", ex.getMessage());
-            throw ex;
-        }
+        userCreateValidation.validate(request);
 
         // converting also runs the level 2 (manual) validation, see UserConverter
         User entity = userConverter.convertRequestToEntityForInsert(request);
