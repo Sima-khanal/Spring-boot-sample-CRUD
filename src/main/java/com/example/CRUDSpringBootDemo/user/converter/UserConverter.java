@@ -3,6 +3,7 @@ package com.example.CRUDSpringBootDemo.user.converter;
 import com.example.CRUDSpringBootDemo.core.exceptions.CRUDExceptions;
 import com.example.CRUDSpringBootDemo.core.exceptions.HelperUtils;
 import com.example.CRUDSpringBootDemo.user.dto.request.UserCreateRequest;
+import com.example.CRUDSpringBootDemo.user.dto.request.UserUpdateRequest;
 import com.example.CRUDSpringBootDemo.user.dto.response.UserResponse;
 import com.example.CRUDSpringBootDemo.user.entity.User;
 import com.example.CRUDSpringBootDemo.user.repository.UserRepository;
@@ -51,6 +52,32 @@ public class UserConverter {
             log.warn("Create user failed: email already exists ({})", entity.getEmail());
             HelperUtils.throwException(CRUDExceptions.EMAIL_ALREADY_EXISTS);
         }
+        return entity;
+    }
+
+    /**
+     * Applies the update request to an existing User entity.
+     * First name and last name are trimmed; email is trimmed and lower-cased.
+     * The request must already be validated (done in the service layer). This method also checks
+     * that the email is not used by another user.
+     *
+     * @param entity  the existing user entity to update
+     * @param request the user update request payload
+     * @return the same User entity with the new values applied, not yet saved
+     * @throws com.example.CRUDSpringBootDemo.core.exceptions.CRUDException with status 409 if another user already uses the email
+     */
+
+    public User convertRequestToEntityForUpdate(User entity, UserUpdateRequest request) {
+        String email = request.getEmail().trim().toLowerCase();
+
+        if (userRepository.existsByEmailIgnoreCaseAndIdNot(email, entity.getId())) {
+            log.warn("Update user failed: email already exists ({})", email);
+            HelperUtils.throwException(CRUDExceptions.EMAIL_ALREADY_EXISTS);
+        }
+
+        entity.setFirstName(request.getFirstName().trim());
+        entity.setLastName(request.getLastName().trim());
+        entity.setEmail(email);
         return entity;
     }
 
