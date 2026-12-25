@@ -24,6 +24,16 @@ public interface UserService {
      */
 
     UserResponse create(UserCreateRequest request);
-    UserResponse update(UUID id, UserUpdateRequest request);
+    /**
+     * Updates the first name and last name of an existing user. The id is taken from the request;
+     * the email cannot be changed.
+     *
+     * @param request the user update request (contains the id)
+     * @return the updated user as a response DTO
+     * @throws com.example.CRUDSpringBootDemo.core.exceptions.CRUDException with status 400 if the request is invalid
+     *         or the email differs from the stored one, or 404 if the user does not exist
+     */
+
+    UserResponse update(UserUpdateRequest request);
 
 }

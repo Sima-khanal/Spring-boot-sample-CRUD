@@ -34,7 +34,11 @@ public enum CRUDExceptions {
     EMAIL_IS_NULL_OR_EMPTY("CRUD:10005", HttpStatus.BAD_REQUEST, "Email is required"),
     INVALID_EMAIL_FORMAT("CRUD:10006", HttpStatus.BAD_REQUEST, "Invalid email format"),
     EMAIL_ALREADY_EXISTS("CRUD:10007", HttpStatus.CONFLICT, "Email already exists"),
-    USER_NOT_FOUND("CRUD:10008", HttpStatus.NOT_FOUND, "User not found.");
+    USER_NOT_FOUND("CRUD:10008", HttpStatus.NOT_FOUND, "User not found"),
+    USER_ID_IS_NULL("CRUD:10009", HttpStatus.BAD_REQUEST, "User id is required"),
+    EMAIL_CANNOT_BE_CHANGED("CRUD:10010", HttpStatus.BAD_REQUEST, "Email cannot be changed");
+
+
 
     // Next feature (e.g. Book) specific error code(CRUD:2xxxxN)
 

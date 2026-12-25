@@ -56,28 +56,28 @@ public class UserConverter {
     }
 
     /**
-     * Applies the update request to an existing User entity.
-     * First name and last name are trimmed; email is trimmed and lower-cased.
-     * The request must already be validated (done in the service layer). This method also checks
-     * that the email is not used by another user.
+     * Loads the user with the id from the request and applies the update.
+     * Only first name and last name change (trimmed); the email cannot be changed, so the
+     * email in the request must match the stored one.
+     * The request must already be validated (done in the service layer).
      *
-     * @param entity  the existing user entity to update
-     * @param request the user update request payload
-     * @return the same User entity with the new values applied, not yet saved
-     * @throws com.example.CRUDSpringBootDemo.core.exceptions.CRUDException with status 409 if another user already uses the email
+     * @param request the user update request payload (contains the id)
+     * @return the existing User entity with the new values applied, not yet saved
+     * @throws com.example.CRUDSpringBootDemo.core.exceptions.CRUDException with status 404 if the user does not exist,
+     *         or 400 if the email differs from the stored one
      */
 
-    public User convertRequestToEntityForUpdate(User entity, UserUpdateRequest request) {
-        String email = request.getEmail().trim().toLowerCase();
+    public User convertRequestToEntityForUpdate(UserUpdateRequest request) {
+        User entity = userRepository.findById(request.getId())
+                .orElseThrow(() -> HelperUtils.getException(CRUDExceptions.USER_NOT_FOUND));
 
-        if (userRepository.existsByEmailIgnoreCaseAndIdNot(email, entity.getId())) {
-            log.warn("Update user failed: email already exists ({})", email);
-            HelperUtils.throwException(CRUDExceptions.EMAIL_ALREADY_EXISTS);
+        if (!entity.getEmail().equalsIgnoreCase(request.getEmail().trim())) {
+            log.warn("Update user failed: email cannot be changed (id {})", request.getId());
+            HelperUtils.throwException(CRUDExceptions.EMAIL_CANNOT_BE_CHANGED);
         }
 
         entity.setFirstName(request.getFirstName().trim());
         entity.setLastName(request.getLastName().trim());
-        entity.setEmail(email);
         return entity;
     }
 

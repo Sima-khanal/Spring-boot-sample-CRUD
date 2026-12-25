@@ -5,6 +5,7 @@ import com.example.CRUDSpringBootDemo.core.exceptions.CRUDExceptions;
 import com.example.CRUDSpringBootDemo.core.exceptions.HelperUtils;
 import org.springframework.stereotype.Component;
 import java.util.regex.Pattern;
+import java.util.UUID;
 
 /**
  * UserUpdateValidation - validation payload for updating a user.
@@ -22,10 +23,28 @@ public class UserUpdateValidation {
             Pattern.compile("^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$");
 
     public void validate(UserUpdateRequest request) {
+        validateId(request.getId());
         validateFirstName(request.getFirstName());
         validateLastName(request.getLastName());
         validateEmail(request.getEmail());
     }
+
+    /**
+     * Checks that the user id is present.
+     *
+     * @param id the user id to check
+     */
+    private void validateId(UUID id) {
+        if (id == null) {
+            throw HelperUtils.getException(CRUDExceptions.USER_ID_IS_NULL);
+        }
+    }
+
+    /**
+     * Checks the first name, throws on the first failing rule.
+     *
+     * @param firstName the first name to check
+     */
 
     private void validateFirstName(String firstName) {
         if (firstName == null || firstName.isBlank()) {
@@ -36,6 +55,11 @@ public class UserUpdateValidation {
         }
     }
 
+    /**
+     * Checks the last name, throws on the first failing rule.
+     *
+     * @param lastName the last name to check
+     */
     private void validateLastName(String lastName) {
         if (lastName == null || lastName.isBlank()) {
             throw HelperUtils.getException(CRUDExceptions.LAST_NAME_IS_NULL_OR_EMPTY);
@@ -45,6 +69,11 @@ public class UserUpdateValidation {
         }
     }
 
+    /**
+     * Checks the email, throws on the first failing rule.
+     *
+     * @param email the email to check
+     */
     private void validateEmail(String email) {
         if (email == null || email.isBlank()) {
             throw HelperUtils.getException(CRUDExceptions.EMAIL_IS_NULL_OR_EMPTY);

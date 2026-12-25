@@ -40,6 +40,8 @@ public class UserServiceImpl implements UserService {
      *
      * @param userRepository repository for user persistence
      * @param userConverter  converter between entity and DTOs
+     * @param userCreateValidation second level (manual) validator for create requests
+     * @param userUpdateValidation second level (manual) validator for update requests
      */
 
     public UserServiceImpl(UserRepository userRepository, UserConverter userConverter,
@@ -69,17 +71,18 @@ public class UserServiceImpl implements UserService {
         return userConverter.convertEntityToResponse(saved);
     }
 
+    /**
+     * {@inheritDoc}
+     */
+
     @Override
     @Transactional
-    public UserResponse update(UUID id, UserUpdateRequest request) {
-        log.info("Updating user {}", id);
+    public UserResponse update(UserUpdateRequest request) {
+        log.info("Updating user {}", request.getId());
 
         userUpdateValidation.validate(request);
 
-        User entity = userRepository.findById(id)
-                .orElseThrow(() -> HelperUtils.getException(CRUDExceptions.USER_NOT_FOUND));
-
-        userConverter.convertRequestToEntityForUpdate(entity, request);
+        User entity = userConverter.convertRequestToEntityForUpdate(request);
         User saved = userRepository.save(entity);
         log.info("User updated with id {}", saved.getId());
         return userConverter.convertEntityToResponse(saved);

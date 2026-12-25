@@ -2,12 +2,15 @@ package com.example.CRUDSpringBootDemo.user.dto.request;
 
 import com.example.CRUDSpringBootDemo.core.validation.ValidationGroups;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+
+import java.util.UUID;
 
 /**
  * UserUpdateRequest - request payload for updating a user.
@@ -28,6 +31,9 @@ import lombok.Setter;
 @NoArgsConstructor
 @AllArgsConstructor
 public class UserUpdateRequest {
+
+    @NotNull(message = "USER_ID_IS_NULL", groups = ValidationGroups.Update.class)
+    private UUID id;
 
     @NotBlank(message = "FIRST_NAME_IS_NULL_OR_EMPTY", groups = ValidationGroups.Update.class)
     @Size(max = 50, message = "FIRST_NAME_TOO_LONG", groups = ValidationGroups.Update.class)

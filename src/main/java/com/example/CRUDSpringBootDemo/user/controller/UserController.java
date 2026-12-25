@@ -10,7 +10,6 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
-import java.util.UUID;
 
 /**
  * UserController - REST endpoints for user operations (/api/users).
@@ -52,10 +51,10 @@ public class UserController {
         return ApiResponse.success(response, "User created");
     }
 
-    @PutMapping("/{id}")
-    public ApiResponse<UserResponse> updateUser(@PathVariable UUID id,
-                                                @Validated(ValidationGroups.Update.class) @RequestBody UserUpdateRequest request) {
-        log.info("PUT /api/users/{} - update user request received", id);
-        return ApiResponse.success(userService.update(id, request), "User updated");
+    @PutMapping
+    public ApiResponse<UserResponse> updateUser(
+            @Validated(ValidationGroups.Update.class) @RequestBody UserUpdateRequest request) {
+        log.info("PUT /api/users - update user request received");
+        return ApiResponse.success(userService.update(request), "User updated");
     }
 }
