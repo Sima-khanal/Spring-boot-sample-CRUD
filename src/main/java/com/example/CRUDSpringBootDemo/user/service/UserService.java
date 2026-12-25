@@ -1,7 +1,9 @@
 package com.example.CRUDSpringBootDemo.user.service;
 
 import com.example.CRUDSpringBootDemo.user.dto.request.UserCreateRequest;
+import com.example.CRUDSpringBootDemo.user.dto.request.UserUpdateRequest;
 import com.example.CRUDSpringBootDemo.user.dto.response.UserResponse;
+import java.util.UUID;
 
 /**
  * UserService - business operations for users.
@@ -22,5 +24,16 @@ public interface UserService {
      */
 
     UserResponse create(UserCreateRequest request);
+    /**
+     * Updates the first name and last name of an existing user. The id is taken from the request;
+     * the email cannot be changed.
+     *
+     * @param request the user update request (contains the id)
+     * @return the updated user as a response DTO
+     * @throws com.example.CRUDSpringBootDemo.core.exceptions.CRUDException with status 400 if the request is invalid
+     *         or the email differs from the stored one, or 404 if the user does not exist
+     */
+
+    UserResponse update(UserUpdateRequest request);
 
 }

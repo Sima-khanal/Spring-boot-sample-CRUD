@@ -25,6 +25,7 @@ public enum CRUDExceptions {
     DATA_CONFLICT("CRUD:00003", HttpStatus.CONFLICT, "A record with the same unique value already exists"),
     VALIDATION_FAILED("CRUD:00004", HttpStatus.BAD_REQUEST, "Validation failed"),
 
+
     // User specific error code(CRUD:1xxxxN)
     FIRST_NAME_IS_NULL_OR_EMPTY("CRUD:10001", HttpStatus.BAD_REQUEST, "First name is required"),
     FIRST_NAME_TOO_LONG("CRUD:10002", HttpStatus.BAD_REQUEST, "First name is too long (max 50 characters)"),
@@ -32,7 +33,12 @@ public enum CRUDExceptions {
     LAST_NAME_TOO_LONG("CRUD:10004", HttpStatus.BAD_REQUEST, "Last name is too long (max 50 characters)"),
     EMAIL_IS_NULL_OR_EMPTY("CRUD:10005", HttpStatus.BAD_REQUEST, "Email is required"),
     INVALID_EMAIL_FORMAT("CRUD:10006", HttpStatus.BAD_REQUEST, "Invalid email format"),
-    EMAIL_ALREADY_EXISTS("CRUD:10007", HttpStatus.CONFLICT, "Email already exists");
+    EMAIL_ALREADY_EXISTS("CRUD:10007", HttpStatus.CONFLICT, "Email already exists"),
+    USER_NOT_FOUND("CRUD:10008", HttpStatus.NOT_FOUND, "User not found"),
+    USER_ID_IS_NULL("CRUD:10009", HttpStatus.BAD_REQUEST, "User id is required"),
+    EMAIL_CANNOT_BE_CHANGED("CRUD:10010", HttpStatus.BAD_REQUEST, "Email cannot be changed");
+
+
 
     // Next feature (e.g. Book) specific error code(CRUD:2xxxxN)
 

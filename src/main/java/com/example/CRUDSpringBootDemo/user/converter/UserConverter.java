@@ -3,6 +3,7 @@ package com.example.CRUDSpringBootDemo.user.converter;
 import com.example.CRUDSpringBootDemo.core.exceptions.CRUDExceptions;
 import com.example.CRUDSpringBootDemo.core.exceptions.HelperUtils;
 import com.example.CRUDSpringBootDemo.user.dto.request.UserCreateRequest;
+import com.example.CRUDSpringBootDemo.user.dto.request.UserUpdateRequest;
 import com.example.CRUDSpringBootDemo.user.dto.response.UserResponse;
 import com.example.CRUDSpringBootDemo.user.entity.User;
 import com.example.CRUDSpringBootDemo.user.repository.UserRepository;
@@ -51,6 +52,32 @@ public class UserConverter {
             log.warn("Create user failed: email already exists ({})", entity.getEmail());
             HelperUtils.throwException(CRUDExceptions.EMAIL_ALREADY_EXISTS);
         }
+        return entity;
+    }
+
+    /**
+     * Loads the user with the id from the request and applies the update.
+     * Only first name and last name change (trimmed); the email cannot be changed, so the
+     * email in the request must match the stored one.
+     * The request must already be validated (done in the service layer).
+     *
+     * @param request the user update request payload (contains the id)
+     * @return the existing User entity with the new values applied, not yet saved
+     * @throws com.example.CRUDSpringBootDemo.core.exceptions.CRUDException with status 404 if the user does not exist,
+     *         or 400 if the email differs from the stored one
+     */
+
+    public User convertRequestToEntityForUpdate(UserUpdateRequest request) {
+        User entity = userRepository.findById(request.getId())
+                .orElseThrow(() -> HelperUtils.getException(CRUDExceptions.USER_NOT_FOUND));
+
+        if (!entity.getEmail().equalsIgnoreCase(request.getEmail().trim())) {
+            log.warn("Update user failed: email cannot be changed (id {})", request.getId());
+            HelperUtils.throwException(CRUDExceptions.EMAIL_CANNOT_BE_CHANGED);
+        }
+
+        entity.setFirstName(request.getFirstName().trim());
+        entity.setLastName(request.getLastName().trim());
         return entity;
     }
 

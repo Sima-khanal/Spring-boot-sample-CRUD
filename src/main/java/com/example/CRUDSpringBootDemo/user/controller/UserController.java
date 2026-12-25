@@ -1,6 +1,7 @@
 package com.example.CRUDSpringBootDemo.user.controller;
 
 import com.example.CRUDSpringBootDemo.user.dto.request.UserCreateRequest;
+import com.example.CRUDSpringBootDemo.user.dto.request.UserUpdateRequest;
 import com.example.CRUDSpringBootDemo.user.dto.response.ApiResponse;
 import com.example.CRUDSpringBootDemo.user.dto.response.UserResponse;
 import com.example.CRUDSpringBootDemo.user.service.UserService;
@@ -48,5 +49,12 @@ public class UserController {
         UserResponse response = userService.create(request);
         log.info("POST /api/users - user created with id {}", response.getId());
         return ApiResponse.success(response, "User created");
+    }
+
+    @PutMapping
+    public ApiResponse<UserResponse> updateUser(
+            @Validated(ValidationGroups.Update.class) @RequestBody UserUpdateRequest request) {
+        log.info("PUT /api/users - update user request received");
+        return ApiResponse.success(userService.update(request), "User updated");
     }
 }
