@@ -1,6 +1,8 @@
 package com.example.CRUDSpringBootDemo.user.repository;
 
 import com.example.CRUDSpringBootDemo.user.entity.User;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.UUID;
@@ -23,5 +25,13 @@ public interface UserRepository extends JpaRepository<User, UUID> {
      */
 
     boolean existsByEmailIgnoreCase(String email);
-    boolean existsByEmailIgnoreCaseAndIdNot(String email, UUID id);
+
+    /**
+     * Finds one page of users that are not deleted.
+     *
+     * @param pageable the page number, page size and sort order
+     * @return the requested page of users
+     */
+
+    Page<User> findAllByDeletedIsNull(Pageable pageable);
 }

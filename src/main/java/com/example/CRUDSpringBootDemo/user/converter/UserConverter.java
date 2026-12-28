@@ -2,12 +2,14 @@ package com.example.CRUDSpringBootDemo.user.converter;
 
 import com.example.CRUDSpringBootDemo.core.exceptions.CRUDExceptions;
 import com.example.CRUDSpringBootDemo.core.exceptions.HelperUtils;
+import com.example.CRUDSpringBootDemo.core.dto.PageResponse;
 import com.example.CRUDSpringBootDemo.user.dto.request.UserCreateRequest;
 import com.example.CRUDSpringBootDemo.user.dto.request.UserUpdateRequest;
 import com.example.CRUDSpringBootDemo.user.dto.response.UserResponse;
 import com.example.CRUDSpringBootDemo.user.entity.User;
 import com.example.CRUDSpringBootDemo.user.repository.UserRepository;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Component;
 
 /**
@@ -96,5 +98,20 @@ public class UserConverter {
         response.setCreated(entity.getCreated());
         response.setModified(entity.getModified());
         return response;
+    }
+
+    /**
+     * Converts one page of User entities into a page response of user DTOs.
+     *
+     * @param page the page of user entities
+     * @return the page response with the converted users and the paging details
+     */
+    public PageResponse<UserResponse> convertPageToResponse(Page<User> page) {
+        return new PageResponse<>(
+                page.getContent().stream().map(this::convertEntityToResponse).toList(),
+                page.getNumber(),
+                page.getSize(),
+                page.getTotalElements(),
+                page.getTotalPages());
     }
 }

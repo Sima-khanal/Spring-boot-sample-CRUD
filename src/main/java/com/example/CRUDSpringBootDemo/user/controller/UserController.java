@@ -1,5 +1,6 @@
 package com.example.CRUDSpringBootDemo.user.controller;
 
+import com.example.CRUDSpringBootDemo.core.dto.PageResponse;
 import com.example.CRUDSpringBootDemo.user.dto.request.UserCreateRequest;
 import com.example.CRUDSpringBootDemo.user.dto.request.UserUpdateRequest;
 import com.example.CRUDSpringBootDemo.user.dto.response.ApiResponse;
@@ -51,10 +52,32 @@ public class UserController {
         return ApiResponse.success(response, "User created");
     }
 
+    /**
+     * Updates an existing user. The id is sent in the request body. The request body is validated
+     * first (see the annotations on {@link UserUpdateRequest}); if any rule fails, this method is not called.
+     *
+     * @param request the user update request body
+     * @return API response containing the updated user
+     */
     @PutMapping
     public ApiResponse<UserResponse> updateUser(
             @Validated(ValidationGroups.Update.class) @RequestBody UserUpdateRequest request) {
         log.info("PUT /api/users - update user request received");
         return ApiResponse.success(userService.update(request), "User updated");
+    }
+
+    /**
+     * Returns one page of users, newest first. Example: {@code GET /api/users?page=0&size=10}.
+     *
+     * @param page the page number, starting from 0 (default 0)
+     * @param size the number of users per page, 1 to 100 (default 10)
+     * @return API response containing the page of users
+     */
+    @GetMapping
+    public ApiResponse<PageResponse<UserResponse>> listUsers(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size) {
+        log.info("GET /api/users - list users request received");
+        return ApiResponse.success(userService.list(page, size), "Users fetched");
     }
 }

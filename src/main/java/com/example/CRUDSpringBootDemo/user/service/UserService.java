@@ -1,8 +1,10 @@
 package com.example.CRUDSpringBootDemo.user.service;
 
+import com.example.CRUDSpringBootDemo.core.dto.PageResponse;
 import com.example.CRUDSpringBootDemo.user.dto.request.UserCreateRequest;
 import com.example.CRUDSpringBootDemo.user.dto.request.UserUpdateRequest;
 import com.example.CRUDSpringBootDemo.user.dto.response.UserResponse;
+import java.util.UUID;
 
 /**
  * UserService - business operations for users.
@@ -23,6 +25,7 @@ public interface UserService {
      */
 
     UserResponse create(UserCreateRequest request);
+
     /**
      * Updates the first name and last name of an existing user. The id is taken from the request;
      * the email cannot be changed.
@@ -34,5 +37,16 @@ public interface UserService {
      */
 
     UserResponse update(UserUpdateRequest request);
+
+    /**
+     * Returns one page of users (not deleted), newest first.
+     *
+     * @param page the page number, starting from 0
+     * @param size the number of users per page (1 to 100)
+     * @return the page of users with the paging details
+     * @throws com.example.CRUDSpringBootDemo.core.exceptions.CRUDException with status 400 if page or size is invalid
+     */
+
+    PageResponse<UserResponse> list(int page, int size);
 
 }
