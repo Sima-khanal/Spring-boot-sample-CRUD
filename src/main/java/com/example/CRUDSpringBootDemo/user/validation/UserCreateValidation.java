@@ -1,7 +1,6 @@
 package com.example.CRUDSpringBootDemo.user.validation;
 
 import com.example.CRUDSpringBootDemo.user.dto.request.UserCreateRequest;
-import com.example.CRUDSpringBootDemo.core.exceptions.CRUDException;
 import com.example.CRUDSpringBootDemo.core.exceptions.CRUDExceptions;
 import com.example.CRUDSpringBootDemo.core.exceptions.HelperUtils;
 import org.springframework.stereotype.Component;

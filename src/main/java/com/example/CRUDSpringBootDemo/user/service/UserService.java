@@ -3,7 +3,6 @@ package com.example.CRUDSpringBootDemo.user.service;
 import com.example.CRUDSpringBootDemo.user.dto.request.UserCreateRequest;
 import com.example.CRUDSpringBootDemo.user.dto.request.UserUpdateRequest;
 import com.example.CRUDSpringBootDemo.user.dto.response.UserResponse;
-import java.util.UUID;
 
 /**
  * UserService - business operations for users.
