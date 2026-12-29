@@ -2,10 +2,11 @@ package com.example.CRUDSpringBootDemo.user.validation;
 
 import com.example.CRUDSpringBootDemo.core.exceptions.CRUDExceptions;
 import com.example.CRUDSpringBootDemo.core.exceptions.HelperUtils;
+import com.example.CRUDSpringBootDemo.user.dto.request.UserListRequest;
 import org.springframework.stereotype.Component;
 
 /**
- * UserListValidation - validation for the paging parameters of the user list API.
+ * UserListValidation - second level (manual) validation for user list requests.
  * Stops at the first failing rule and throws one specific CRUDException.
  *
  * @author seemakhanal608@gmail.com
@@ -18,15 +19,14 @@ public class UserListValidation {
     private static final int MAX_PAGE_SIZE = 100;
 
     /**
-     * Validates the paging parameters: page number, then page size.
+     * Validates the list request: page number, then page size.
      *
-     * @param page the page number, starting from 0
-     * @param size the number of items per page
+     * @param request the user list request
      * @throws com.example.CRUDSpringBootDemo.core.exceptions.CRUDException with status 400 for the first failing rule
      */
-    public void validate(int page, int size) {
-        validatePage(page);
-        validateSize(size);
+    public void validate(UserListRequest request) {
+        validatePage(request.getPage());
+        validateSize(request.getSize());
     }
 
     /**

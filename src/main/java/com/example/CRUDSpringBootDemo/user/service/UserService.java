@@ -2,6 +2,7 @@ package com.example.CRUDSpringBootDemo.user.service;
 
 import com.example.CRUDSpringBootDemo.core.dto.PageResponse;
 import com.example.CRUDSpringBootDemo.user.dto.request.UserCreateRequest;
+import com.example.CRUDSpringBootDemo.user.dto.request.UserListRequest;
 import com.example.CRUDSpringBootDemo.user.dto.request.UserUpdateRequest;
 import com.example.CRUDSpringBootDemo.user.dto.response.UserResponse;
 import java.util.UUID;
@@ -41,12 +42,10 @@ public interface UserService {
     /**
      * Returns one page of users (not deleted), newest first.
      *
-     * @param page the page number, starting from 0
-     * @param size the number of users per page (1 to 100)
+     * @param request the user list request (page, size and, later, filters)
      * @return the page of users with the paging details
-     * @throws com.example.CRUDSpringBootDemo.core.exceptions.CRUDException with status 400 if page or size is invalid
+     * @throws com.example.CRUDSpringBootDemo.core.exceptions.CRUDException with status 400 if the request is invalid
      */
 
-    PageResponse<UserResponse> list(int page, int size);
-
+    PageResponse<UserResponse> list(UserListRequest request);
 }

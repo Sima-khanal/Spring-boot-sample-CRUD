@@ -5,6 +5,7 @@ import com.example.CRUDSpringBootDemo.core.exceptions.CRUDExceptions;
 import com.example.CRUDSpringBootDemo.core.exceptions.HelperUtils;
 import com.example.CRUDSpringBootDemo.user.converter.UserConverter;
 import com.example.CRUDSpringBootDemo.user.dto.request.UserCreateRequest;
+import com.example.CRUDSpringBootDemo.user.dto.request.UserListRequest;
 import com.example.CRUDSpringBootDemo.user.dto.request.UserUpdateRequest;
 import com.example.CRUDSpringBootDemo.user.dto.response.UserResponse;
 import com.example.CRUDSpringBootDemo.user.entity.User;
@@ -101,12 +102,13 @@ public class UserServiceImpl implements UserService {
      */
     @Override
     @Transactional(readOnly = true)
-    public PageResponse<UserResponse> list(int page, int size) {
-        log.info("Listing users, page {} size {}", page, size);
+    public PageResponse<UserResponse> list(UserListRequest request) {
+        log.info("Listing users, page {} size {}", request.getPage(), request.getSize());
 
-        userListValidation.validate(page, size);
+        userListValidation.validate(request);
 
-        PageRequest pageRequest = PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "created"));
+        PageRequest pageRequest = PageRequest.of(request.getPage(), request.getSize(),
+                Sort.by(Sort.Direction.DESC, "created"));
         Page<User> users = userRepository.findAllByDeletedIsNull(pageRequest);
         return userConverter.convertPageToResponse(users);
     }

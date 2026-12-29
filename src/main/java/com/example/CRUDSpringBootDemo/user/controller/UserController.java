@@ -2,6 +2,7 @@ package com.example.CRUDSpringBootDemo.user.controller;
 
 import com.example.CRUDSpringBootDemo.core.dto.PageResponse;
 import com.example.CRUDSpringBootDemo.user.dto.request.UserCreateRequest;
+import com.example.CRUDSpringBootDemo.user.dto.request.UserListRequest;
 import com.example.CRUDSpringBootDemo.user.dto.request.UserUpdateRequest;
 import com.example.CRUDSpringBootDemo.user.dto.response.ApiResponse;
 import com.example.CRUDSpringBootDemo.user.dto.response.UserResponse;
@@ -67,17 +68,18 @@ public class UserController {
     }
 
     /**
-     * Returns one page of users, newest first. Example: {@code GET /api/users?page=0&size=10}.
+     * Returns one page of users, newest first. The page number, page size (and later filters) are
+     * sent in the request body. The body is validated first (see the annotations on
+     * {@link UserListRequest}); if any rule fails, this method is not called.
+     * Example body: {@code {"page": 0, "size": 10}}.
      *
-     * @param page the page number, starting from 0 (default 0)
-     * @param size the number of users per page, 1 to 100 (default 10)
+     * @param request the user list request body
      * @return API response containing the page of users
      */
-    @GetMapping
+    @PostMapping("/list")
     public ApiResponse<PageResponse<UserResponse>> listUsers(
-            @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "10") int size) {
-        log.info("GET /api/users - list users request received");
-        return ApiResponse.success(userService.list(page, size), "Users fetched");
+            @Validated(ValidationGroups.List.class) @RequestBody UserListRequest request) {
+        log.info("POST /api/users/list - list users request received");
+        return ApiResponse.success(userService.list(request), "Users fetched");
     }
 }
