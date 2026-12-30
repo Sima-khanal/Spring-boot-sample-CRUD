@@ -1,10 +1,9 @@
 package com.example.CRUDSpringBootDemo.user.service.impl;
 
 import com.example.CRUDSpringBootDemo.core.dto.PageResponse;
-import com.example.CRUDSpringBootDemo.core.exceptions.CRUDExceptions;
-import com.example.CRUDSpringBootDemo.core.exceptions.HelperUtils;
 import com.example.CRUDSpringBootDemo.user.converter.UserConverter;
 import com.example.CRUDSpringBootDemo.user.dto.request.UserCreateRequest;
+import com.example.CRUDSpringBootDemo.user.dto.request.UserDeleteRequest;
 import com.example.CRUDSpringBootDemo.user.dto.request.UserListRequest;
 import com.example.CRUDSpringBootDemo.user.dto.request.UserUpdateRequest;
 import com.example.CRUDSpringBootDemo.user.dto.response.UserDto;
@@ -20,6 +19,7 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import java.util.UUID;
 
 /**
  * UserServiceImpl - default implementation of UserService.
@@ -107,5 +107,19 @@ public class UserServiceImpl implements UserService {
         Page<User> users = userRepository.findAllByDeletedIsNull(pageRequest);
 
         return PageResponse.from(users.map(userConverter::convertEntityToDto));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    @Transactional
+    public void delete(UserDeleteRequest request) {
+        log.info("Deleting user {}", request.getId());
+
+        // converting also checks the user exists and is not already deleted, see UserConverter
+        User entity = userConverter.convertRequestToEntityForDelete(request);
+        userRepository.save(entity);
+        log.info("User deleted with id {}", request.getId());
     }
 }

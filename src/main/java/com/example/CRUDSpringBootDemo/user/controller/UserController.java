@@ -2,6 +2,7 @@ package com.example.CRUDSpringBootDemo.user.controller;
 
 import com.example.CRUDSpringBootDemo.core.dto.PageResponse;
 import com.example.CRUDSpringBootDemo.user.dto.request.UserCreateRequest;
+import com.example.CRUDSpringBootDemo.user.dto.request.UserDeleteRequest;
 import com.example.CRUDSpringBootDemo.user.dto.request.UserListRequest;
 import com.example.CRUDSpringBootDemo.user.dto.request.UserUpdateRequest;
 import com.example.CRUDSpringBootDemo.user.dto.response.ApiResponse;
@@ -81,5 +82,20 @@ public class UserController {
     public ApiResponse<PageResponse<UserDto>> listUsers(@Validated @RequestBody UserListRequest request) {
         log.info("POST /api/users/list - list users request received");
         return ApiResponse.success(userService.list(request), "Users fetched");
+    }
+
+    /**
+     * Deletes a user (soft delete). The id is sent in the request body. The body is validated
+     * first (see the annotations on {@link UserDeleteRequest}); if any rule fails, this method is not called.
+     * Example body: {@code {"id": "<user id>"}}.
+     *
+     * @param request the user delete request body
+     * @return API response with a success message and no data
+     */
+    @DeleteMapping
+    public ApiResponse<Void> deleteUser(@Validated @RequestBody UserDeleteRequest request) {
+        log.info("DELETE /api/users - delete user request received");
+        userService.delete(request);
+        return ApiResponse.success(null, "User deleted");
     }
 }

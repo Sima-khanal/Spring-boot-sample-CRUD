@@ -3,6 +3,7 @@ package com.example.CRUDSpringBootDemo.user.converter;
 import com.example.CRUDSpringBootDemo.core.exceptions.CRUDExceptions;
 import com.example.CRUDSpringBootDemo.core.exceptions.HelperUtils;
 import com.example.CRUDSpringBootDemo.user.dto.request.UserCreateRequest;
+import com.example.CRUDSpringBootDemo.user.dto.request.UserDeleteRequest;
 import com.example.CRUDSpringBootDemo.user.dto.request.UserUpdateRequest;
 import com.example.CRUDSpringBootDemo.user.dto.response.UserDto;
 import com.example.CRUDSpringBootDemo.user.dto.response.UserResponse;
@@ -10,6 +11,9 @@ import com.example.CRUDSpringBootDemo.user.entity.User;
 import com.example.CRUDSpringBootDemo.user.repository.UserRepository;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
+
+import java.time.LocalDateTime;
+import java.util.UUID;
 
 /**
  * UserConverter - converts between User entity and request/response DTOs.
@@ -79,6 +83,23 @@ public class UserConverter {
 
         entity.setFirstName(request.getFirstName().trim());
         entity.setLastName(request.getLastName().trim());
+        return entity;
+    }
+
+    /**
+     * Loads the user with the id from the request (not already deleted) and marks it as deleted (soft delete).
+     * The row stays in the database; only the {@code deleted} time is set.
+     *
+     * @param request the user delete request (contains the id)
+     * @return the user entity with the deleted time set, not yet saved
+     * @throws com.example.CRUDSpringBootDemo.core.exceptions.CRUDException with status 404 if the user does not exist
+     *         or is already deleted
+     */
+    public User convertRequestToEntityForDelete(UserDeleteRequest request) {
+        User entity = userRepository.findByIdAndDeletedIsNull(request.getId())
+                .orElseThrow(() -> HelperUtils.getException(CRUDExceptions.USER_NOT_FOUND));
+
+        entity.setDeleted(LocalDateTime.now());
         return entity;
     }
 

@@ -5,6 +5,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 
+import java.util.Optional;
 import java.util.UUID;
 
 /**
@@ -34,4 +35,13 @@ public interface UserRepository extends JpaRepository<User, UUID> {
      */
 
     Page<User> findAllByDeletedIsNull(Pageable pageable);
+
+    /**
+     * Finds a user by id, only if the user is not deleted.
+     *
+     * @param id the id of the user
+     * @return the user, or empty if there is no user with this id or the user is deleted
+     */
+
+    Optional<User> findByIdAndDeletedIsNull(UUID id);
 }
