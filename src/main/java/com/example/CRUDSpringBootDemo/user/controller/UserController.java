@@ -1,8 +1,11 @@
 package com.example.CRUDSpringBootDemo.user.controller;
 
+import com.example.CRUDSpringBootDemo.core.dto.PageResponse;
 import com.example.CRUDSpringBootDemo.user.dto.request.UserCreateRequest;
+import com.example.CRUDSpringBootDemo.user.dto.request.UserListRequest;
 import com.example.CRUDSpringBootDemo.user.dto.request.UserUpdateRequest;
 import com.example.CRUDSpringBootDemo.user.dto.response.ApiResponse;
+import com.example.CRUDSpringBootDemo.user.dto.response.UserDto;
 import com.example.CRUDSpringBootDemo.user.dto.response.UserResponse;
 import com.example.CRUDSpringBootDemo.user.service.UserService;
 import com.example.CRUDSpringBootDemo.core.validation.ValidationGroups;
@@ -51,10 +54,32 @@ public class UserController {
         return ApiResponse.success(response, "User created");
     }
 
+    /**
+     * Updates an existing user. The id is sent in the request body. The request body is validated
+     * first (see the annotations on {@link UserUpdateRequest}); if any rule fails, this method is not called.
+     *
+     * @param request the user update request body
+     * @return API response containing the updated user
+     */
     @PutMapping
     public ApiResponse<UserResponse> updateUser(
             @Validated(ValidationGroups.Update.class) @RequestBody UserUpdateRequest request) {
         log.info("PUT /api/users - update user request received");
         return ApiResponse.success(userService.update(request), "User updated");
+    }
+
+    /**
+     * Returns one page of users, newest first. The page number, page size (and later filters) are
+     * sent in the request body. The body is validated first (see the annotations on
+     * {@link UserListRequest}); if any rule fails, this method is not called.
+     * Example body: {@code {"page": 0, "size": 10}}.
+     *
+     * @param request the user list request body
+     * @return API response containing the page of users
+     */
+    @PostMapping("/list")
+    public ApiResponse<PageResponse<UserDto>> listUsers(@Validated @RequestBody UserListRequest request) {
+        log.info("POST /api/users/list - list users request received");
+        return ApiResponse.success(userService.list(request), "Users fetched");
     }
 }

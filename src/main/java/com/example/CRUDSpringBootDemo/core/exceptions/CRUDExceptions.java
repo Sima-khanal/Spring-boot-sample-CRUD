@@ -36,9 +36,9 @@ public enum CRUDExceptions {
     EMAIL_ALREADY_EXISTS("CRUD:10007", HttpStatus.CONFLICT, "Email already exists"),
     USER_NOT_FOUND("CRUD:10008", HttpStatus.NOT_FOUND, "User not found"),
     USER_ID_IS_NULL("CRUD:10009", HttpStatus.BAD_REQUEST, "User id is required"),
-    EMAIL_CANNOT_BE_CHANGED("CRUD:10010", HttpStatus.BAD_REQUEST, "Email cannot be changed");
-
-
+    EMAIL_CANNOT_BE_CHANGED("CRUD:10010", HttpStatus.BAD_REQUEST, "Email cannot be changed"),
+    INVALID_PAGE_NUMBER("CRUD:10011", HttpStatus.BAD_REQUEST, "Page number must be 0 or more"),
+    INVALID_PAGE_SIZE("CRUD:10012", HttpStatus.BAD_REQUEST, "Page size must be between 1 and 100");
 
     // Next feature (e.g. Book) specific error code(CRUD:2xxxxN)
 
