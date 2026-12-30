@@ -12,5 +12,4 @@ package com.example.CRUDSpringBootDemo.core.validation;
 public interface ValidationGroups {
     interface Create {}
     interface Update {}
-    interface List {}
 }

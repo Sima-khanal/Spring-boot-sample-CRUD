@@ -4,6 +4,7 @@ import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import org.springframework.data.domain.Page;
 
 import java.util.List;
 
@@ -31,4 +32,20 @@ public class PageResponse<T> {
     private long totalElements;
 
     private int totalPages;
+
+    /**
+     * Builds a page response from a Spring Data page.
+     *
+     * @param page the Spring Data page (already holding DTOs, not entities)
+     * @param <T>  the type of the items in the page
+     * @return the page response with the items and the paging details
+     */
+    public static <T> PageResponse<T> from(Page<T> page) {
+        return new PageResponse<>(
+                page.getContent(),
+                page.getNumber(),
+                page.getSize(),
+                page.getTotalElements(),
+                page.getTotalPages());
+    }
 }

@@ -7,12 +7,12 @@ import com.example.CRUDSpringBootDemo.user.converter.UserConverter;
 import com.example.CRUDSpringBootDemo.user.dto.request.UserCreateRequest;
 import com.example.CRUDSpringBootDemo.user.dto.request.UserListRequest;
 import com.example.CRUDSpringBootDemo.user.dto.request.UserUpdateRequest;
+import com.example.CRUDSpringBootDemo.user.dto.response.UserDto;
 import com.example.CRUDSpringBootDemo.user.dto.response.UserResponse;
 import com.example.CRUDSpringBootDemo.user.entity.User;
 import com.example.CRUDSpringBootDemo.user.repository.UserRepository;
 import com.example.CRUDSpringBootDemo.user.service.UserService;
 import com.example.CRUDSpringBootDemo.user.validation.UserCreateValidation;
-import com.example.CRUDSpringBootDemo.user.validation.UserListValidation;
 import com.example.CRUDSpringBootDemo.user.validation.UserUpdateValidation;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
@@ -24,7 +24,8 @@ import org.springframework.transaction.annotation.Transactional;
 /**
  * UserServiceImpl - default implementation of UserService.
  * Validation happens in layers: level 1 is Spring (annotations on the request DTO); level 2 is the manual
- * validation (UserCreateValidation / UserUpdateValidation / UserListValidation) run at the top of each method.
+ * validation (UserCreateValidation / UserUpdateValidation) run at the top of create and update. The list API
+ * only needs level 1.
  *
  * @author seemakhanal608@gmail.com
  * @since Dec 16, 2026
@@ -39,7 +40,6 @@ public class UserServiceImpl implements UserService {
     private final UserConverter userConverter;
     private final UserCreateValidation userCreateValidation;
     private final UserUpdateValidation userUpdateValidation;
-    private final UserListValidation userListValidation;
 
     /**
      * Creates the service with its dependencies.
@@ -48,18 +48,15 @@ public class UserServiceImpl implements UserService {
      * @param userConverter  converter between entity and DTOs
      * @param userCreateValidation second level (manual) validator for create requests
      * @param userUpdateValidation second level (manual) validator for update requests
-     * @param userListValidation   validator for the paging parameters of the list API
      */
 
     public UserServiceImpl(UserRepository userRepository, UserConverter userConverter,
                            UserCreateValidation userCreateValidation,
-                           UserUpdateValidation userUpdateValidation,
-                           UserListValidation userListValidation) {
+                           UserUpdateValidation userUpdateValidation) {
         this.userRepository = userRepository;
         this.userConverter = userConverter;
         this.userCreateValidation = userCreateValidation;
         this.userUpdateValidation = userUpdateValidation;
-        this.userListValidation = userListValidation;
     }
 
     /**
@@ -102,14 +99,13 @@ public class UserServiceImpl implements UserService {
      */
     @Override
     @Transactional(readOnly = true)
-    public PageResponse<UserResponse> list(UserListRequest request) {
+    public PageResponse<UserDto> list(UserListRequest request) {
         log.info("Listing users, page {} size {}", request.getPage(), request.getSize());
-
-        userListValidation.validate(request);
 
         PageRequest pageRequest = PageRequest.of(request.getPage(), request.getSize(),
                 Sort.by(Sort.Direction.DESC, "created"));
         Page<User> users = userRepository.findAllByDeletedIsNull(pageRequest);
-        return userConverter.convertPageToResponse(users);
+
+        return PageResponse.from(users.map(userConverter::convertEntityToDto));
     }
 }

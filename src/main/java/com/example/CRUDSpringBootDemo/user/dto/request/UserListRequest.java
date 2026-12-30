@@ -1,6 +1,5 @@
 package com.example.CRUDSpringBootDemo.user.dto.request;
 
-import com.example.CRUDSpringBootDemo.core.validation.ValidationGroups;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import lombok.AllArgsConstructor;
@@ -26,10 +25,10 @@ import lombok.Setter;
 @AllArgsConstructor
 public class UserListRequest {
 
-    @Min(value = 0, message = "INVALID_PAGE_NUMBER", groups = ValidationGroups.List.class)
+    @Min(value = 0, message = "INVALID_PAGE_NUMBER")
     private int page = 0;
 
-    @Min(value = 1, message = "INVALID_PAGE_SIZE", groups = ValidationGroups.List.class)
-    @Max(value = 100, message = "INVALID_PAGE_SIZE", groups = ValidationGroups.List.class)
+    @Min(value = 1, message = "INVALID_PAGE_SIZE")
+    @Max(value = 100, message = "INVALID_PAGE_SIZE")
     private int size = 10;
 }

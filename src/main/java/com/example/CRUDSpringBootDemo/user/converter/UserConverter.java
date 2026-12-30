@@ -2,14 +2,13 @@ package com.example.CRUDSpringBootDemo.user.converter;
 
 import com.example.CRUDSpringBootDemo.core.exceptions.CRUDExceptions;
 import com.example.CRUDSpringBootDemo.core.exceptions.HelperUtils;
-import com.example.CRUDSpringBootDemo.core.dto.PageResponse;
 import com.example.CRUDSpringBootDemo.user.dto.request.UserCreateRequest;
 import com.example.CRUDSpringBootDemo.user.dto.request.UserUpdateRequest;
+import com.example.CRUDSpringBootDemo.user.dto.response.UserDto;
 import com.example.CRUDSpringBootDemo.user.dto.response.UserResponse;
 import com.example.CRUDSpringBootDemo.user.entity.User;
 import com.example.CRUDSpringBootDemo.user.repository.UserRepository;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Component;
 
 /**
@@ -66,7 +65,7 @@ public class UserConverter {
      * @param request the user update request payload (contains the id)
      * @return the existing User entity with the new values applied, not yet saved
      * @throws com.example.CRUDSpringBootDemo.core.exceptions.CRUDException with status 404 if the user does not exist,
-     *         or 400 if the email differs from the stored one
+     *                                                                      or 400 if the email differs from the stored one
      */
 
     public User convertRequestToEntityForUpdate(UserUpdateRequest request) {
@@ -101,17 +100,19 @@ public class UserConverter {
     }
 
     /**
-     * Converts one page of User entities into a page response of user DTOs.
+     * Converts a User entity into a UserDto, so the entity itself is never exposed through the API.
      *
-     * @param page the page of user entities
-     * @return the page response with the converted users and the paging details
+     * @param entity the user entity to convert
+     * @return the user DTO
      */
-    public PageResponse<UserResponse> convertPageToResponse(Page<User> page) {
-        return new PageResponse<>(
-                page.getContent().stream().map(this::convertEntityToResponse).toList(),
-                page.getNumber(),
-                page.getSize(),
-                page.getTotalElements(),
-                page.getTotalPages());
+    public UserDto convertEntityToDto(User entity) {
+        UserDto dto = new UserDto();
+        dto.setId(entity.getId());
+        dto.setFirstName(entity.getFirstName());
+        dto.setLastName(entity.getLastName());
+        dto.setEmail(entity.getEmail());
+        dto.setCreated(entity.getCreated());
+        dto.setModified(entity.getModified());
+        return dto;
     }
 }
