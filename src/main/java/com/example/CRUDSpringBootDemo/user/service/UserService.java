@@ -2,10 +2,13 @@ package com.example.CRUDSpringBootDemo.user.service;
 
 import com.example.CRUDSpringBootDemo.core.dto.PageResponse;
 import com.example.CRUDSpringBootDemo.user.dto.request.UserCreateRequest;
+import com.example.CRUDSpringBootDemo.user.dto.request.UserDeleteRequest;
 import com.example.CRUDSpringBootDemo.user.dto.request.UserListRequest;
 import com.example.CRUDSpringBootDemo.user.dto.request.UserUpdateRequest;
 import com.example.CRUDSpringBootDemo.user.dto.response.UserDto;
 import com.example.CRUDSpringBootDemo.user.dto.response.UserResponse;
+
+import java.util.UUID;
 
 /**
  * UserService - business operations for users.
@@ -49,4 +52,13 @@ public interface UserService {
 
     PageResponse<UserDto> list(UserListRequest request);
 
+    /**
+     * Deletes a user by id (soft delete: the user is marked as deleted and no longer shown or updatable).
+     *
+     * @param request the user delete request (contains the id)
+     * @throws com.example.CRUDSpringBootDemo.core.exceptions.CRUDException with status 404 if the user does not exist
+     *         or is already deleted
+     */
+
+    void delete(UserDeleteRequest request);
 }
