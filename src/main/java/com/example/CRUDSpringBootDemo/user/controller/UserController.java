@@ -5,6 +5,7 @@ import com.example.CRUDSpringBootDemo.user.dto.request.UserCreateRequest;
 import com.example.CRUDSpringBootDemo.user.dto.request.UserListRequest;
 import com.example.CRUDSpringBootDemo.user.dto.request.UserUpdateRequest;
 import com.example.CRUDSpringBootDemo.user.dto.response.ApiResponse;
+import com.example.CRUDSpringBootDemo.user.dto.response.UserDto;
 import com.example.CRUDSpringBootDemo.user.dto.response.UserResponse;
 import com.example.CRUDSpringBootDemo.user.service.UserService;
 import com.example.CRUDSpringBootDemo.core.validation.ValidationGroups;
@@ -77,8 +78,7 @@ public class UserController {
      * @return API response containing the page of users
      */
     @PostMapping("/list")
-    public ApiResponse<PageResponse<UserResponse>> listUsers(
-            @Validated(ValidationGroups.List.class) @RequestBody UserListRequest request) {
+    public ApiResponse<PageResponse<UserDto>> listUsers(@Validated @RequestBody UserListRequest request) {
         log.info("POST /api/users/list - list users request received");
         return ApiResponse.success(userService.list(request), "Users fetched");
     }
